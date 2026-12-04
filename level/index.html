@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What can they read tonight — Homework Quest</title>
+<meta name="description" content="I made this demo so a grown-up can check, in two minutes, what a child can read out loud tonight." />
+<meta name="robots" content="noindex,nofollow" />
+<meta property="og:title" content="What can they read tonight — Homework Quest" />
+<meta property="og:image" content="../og.jpg" />
+<link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+<style>
+  :root {
+    --ink: #121816;
+    --cream: #f3eee3;
+    --muted: #b7c0b6;
+    --sage: #8fad8a;
+    --line: #2a3530;
+    --elev: #1a221e;
+    --warm: #c4a574;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Iowan Old Style", Palatino, serif;
+    color: var(--cream);
+    background: var(--ink);
+    line-height: 1.55;
+  }
+  .hero {
+    position: relative;
+    min-height: 16rem;
+    display: flex;
+    align-items: flex-end;
+  }
+  .hero img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .hero .veil {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, var(--ink) 8%, rgba(18,24,22,.55) 55%, rgba(18,24,22,.2));
+  }
+  .wrap { max-width: 40rem; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; position: relative; }
+  .kicker { letter-spacing: .22em; text-transform: uppercase; font-size: .72rem; color: var(--sage); font-family: "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 2.05rem; line-height: 1.08; margin: .35rem 0 .6rem; font-weight: 600; }
+  h2 { font-size: 1.2rem; margin: 1.6rem 0 .4rem; }
+  .lede, .note, .hint { color: var(--muted); }
+  .note { font-size: .95rem; }
+  a.back { color: var(--sage); }
+  .card {
+    background: var(--elev);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    margin: 0 0 .85rem;
+  }
+  .item { font-size: 1.08rem; color: var(--cream); margin: .2rem 0 .85rem; }
+  .legend { font-size: .92rem; color: var(--muted); margin: 0 0 .85rem; }
+  .legend p { margin: .25rem 0; }
+  .legend strong { color: var(--cream); font-weight: 600; }
+  .choices { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .intro-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .75rem; }
+  .choices button, .go, .ghost {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--ink);
+    color: var(--cream);
+    padding: .55rem .8rem;
+  }
+  .choices button[aria-pressed="true"], .go {
+    background: var(--sage);
+    color: var(--ink);
+    border-color: var(--sage);
+    font-weight: 600;
+  }
+  .go { display: inline-block; margin-top: 0; font-size: 1rem; padding: .7rem 1.1rem; }
+  .ghost { background: transparent; }
+  .band {
+    font-size: 1.25rem;
+    color: var(--sage);
+    margin: .2rem 0 .5rem;
+  }
+  .warm { color: var(--warm); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: .4rem .35rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .match { color: var(--sage); }
+  .miss { color: #d4a39a; }
+  #step-result, #step-items { display: none; }
+  #step-items.show, #step-result.show { display: block; }
+  #match-block, #own-note { display: none; }
+  #match-block.show, #own-note.show { display: block; }
+  .hear {
+    margin: .85rem 0 .55rem;
+    padding: .85rem .95rem;
+    background: var(--cream);
+    color: var(--ink);
+    border-radius: 10px;
+  }
+  .hear p { margin: 0 0 .55rem; color: var(--ink); font-size: .95rem; }
+  .hear .go { margin-top: 0; }
+  .hear audio { display: none; }
+  footer { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <img src="../art/title.jpg" alt="" />
+  <div class="veil"></div>
+  <div class="wrap">
+    <p class="kicker">Homework Quest · grown-ups</p>
+    <h1>What can they read tonight?</h1>
+  </div>
+</header>
+<main class="wrap">
+  <p class="lede">I made this demo so a grown-up can check, in two minutes, what a child can read out loud tonight. Not a test score. Not a grade. The game stays the adventure.</p>
+  <p class="note">Ten lines. Not a published test.</p>
+
+  <section id="step-intro">
+    <h2>How this works</h2>
+    <p>These ten lines are for a sample child, not yours. Tonight can look like this: they can read a short line like “The fox ran to the hill,” or they are stretching into longer sentences, or the science sentence is too much for tonight.</p>
+    <p>Try the sample to see how the check works.</p>
+    <div class="intro-actions">
+      <button type="button" class="go" id="start-sample">Try the sample child</button>
+      <button type="button" class="ghost" id="start-own">Assess tonight’s reading</button>
+    </div>
+  </section>
+
+  <section id="step-items">
+    <h2 id="items-heading">Tonight’s lines</h2>
+    <p class="hint" id="progress">Example lines. 1 of 10</p>
+    <div class="hear">
+      <p>Hear this line read out loud. Then mark how tonight goes.</p>
+      <button type="button" class="go" id="play-line">Play this line</button>
+    </div>
+    <div class="card">
+      <p class="item" id="item-text"></p>
+      <div class="legend">
+        <p>This is reading the sentence out loud tonight, not writing it.</p>
+        <p><strong>Alone</strong> — they can read this sentence tonight without help.</p>
+        <p><strong>A little help</strong> — they can read it if you sit with them.</p>
+        <p><strong>Not tonight</strong> — don’t ask them to read this sentence tonight.</p>
+      </div>
+      <div class="choices" role="group" aria-label="Can they read this sentence out loud tonight?">
+        <button type="button" data-mark="alone">Alone</button>
+        <button type="button" data-mark="help">A little help</button>
+        <button type="button" data-mark="not">Not tonight</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="step-result">
+    <h2>Tonight</h2>
+    <p class="band" id="band-label"></p>
+    <p id="task"></p>
+    <p id="own-note" class="note">This is from what you marked. I don’t know your child.</p>
+
+    <div id="match-block">
+      <h2>Did that match?</h2>
+      <p>Here’s whether your marks match how the sample child was written.</p>
+      <p id="accuracy"></p>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Line</th><th>How the sample was written</th><th>You marked</th></tr>
+          </thead>
+          <tbody id="acc-body"></tbody>
+        </table>
+      </div>
+      <p class="note">A real check is not this page agreeing with itself. A real check is: a parent or teacher agrees that’s what they can read tonight, and tomorrow the one sentence got done — or honestly skipped.</p>
+    </div>
+
+    <h2 id="override-heading">If you know the child</h2>
+    <p class="hint" id="override-hint">You get the last word.</p>
+    <div class="choices" id="override">
+      <button type="button" data-over="independent">They can read it alone</button>
+      <button type="button" data-over="instructional">Sit with them</button>
+      <button type="button" data-over="too-hard">Not tonight</button>
+    </div>
+    <p id="over-echo" class="hint"></p>
+
+    <p style="margin-top:1.2rem">
+      <button type="button" class="ghost" id="again">Start over</button>
+      <a class="back" href="../">Back to the adventure</a>
+    </p>
+  </section>
+
+  <footer>
+    Draft sample on Homework Quest. Not a live school product.
+  </footer>
+  <audio id="line-audio" preload="none"></audio>
+</main>
+<script>
+(function () {
+  var ITEMS = [
+    // Alone (short)
+    { id: "fox", text: "The fox ran to the hill.", expect: "alone", audio: "audio/hq-line-01-fox.mp3" },
+    { id: "dog", text: "The dog sat by the door.", expect: "alone", audio: "audio/hq-line-02-dog.mp3" },
+    { id: "park", text: "We went to the park.", expect: "alone", audio: "audio/hq-line-03-park.mp3" },
+    // A little help (longer story sentences)
+    { id: "maya", text: "Maya kept the library book an extra day because the last chapter would not let her sleep.", expect: "help", audio: "audio/hq-line-04-maya.mp3" },
+    { id: "rain", text: "When the rain started, we pulled the chairs onto the porch and waited.", expect: "help", audio: "audio/hq-line-05-rain.mp3" },
+    { id: "garden", text: "The class voted to keep the garden even though the frost had already come.", expect: "help", audio: "audio/hq-line-06-garden.mp3" },
+    { id: "store", text: "He asked if we could stop at the store before the library closed.", expect: "help", audio: "audio/hq-line-07-store.mp3" },
+    // Not tonight (dense/academic)
+    { id: "photo", text: "Photosynthesis converts light energy into chemical energy stored in glucose.", expect: "not", audio: "audio/hq-line-08-photo.mp3" },
+    { id: "quorum", text: "The committee postponed ratification pending a quorum of the board.", expect: "not", audio: "audio/hq-line-09-quorum.mp3" },
+    { id: "evap", text: "Evaporation is the process by which a liquid becomes a gas at the surface.", expect: "not", audio: "audio/hq-line-10-evap.mp3" }
+  ];
+  var EXPECTED_TONIGHT = "instructional";
+  var TONIGHT = {
+    independent: "They can read this kind of line alone tonight.",
+    instructional: "Sit with them for this kind of line tonight.",
+    "too-hard": "Don’t ask them to read the hard line tonight."
+  };
+  var TASK = {
+    independent: "One sentence today: read the hard line’s first six words out loud. Stop. Tell me what those words are doing. Don’t finish it unless you want to.",
+    instructional: "One sentence today: we read the Maya line together once. They read that same sentence back. One sentence, not the page.",
+    "too-hard": "Don’t ask for the hard line tonight. Three short lines like the fox line, out loud. Tomorrow, one sentence from tonight’s page."
+  };
+  var marks = [];
+  var i = 0;
+  var band = "";
+  var path = "sample";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function show(id) {
+    $("step-intro").style.display = id === "intro" ? "block" : "none";
+    $("step-items").className = id === "items" ? "show" : "";
+    $("step-result").className = id === "result" ? "show" : "";
+  }
+
+  function begin(which) {
+    path = which;
+    marks = [];
+    i = 0;
+    show("items");
+    renderItem();
+  }
+
+  function renderItem() {
+    if (path === "sample") {
+      $("items-heading").textContent = "Sample child’s lines";
+    } else {
+      $("items-heading").textContent = "Tonight’s lines";
+    }
+    $("progress").textContent = "Example lines. " + (i + 1) + " of " + ITEMS.length;
+    $("item-text").textContent = ITEMS[i].text;
+    loadLineAudio();
+    var btns = document.querySelectorAll("#step-items .choices button");
+    for (var b = 0; b < btns.length; b++) btns[b].setAttribute("aria-pressed", "false");
+  }
+
+  function decide(list) {
+    var shortNot = 0;
+    var denseAlone = 0;
+    var n;
+    for (n = 0; n < 3; n++) if (list[n] === "not") shortNot += 1;
+    for (n = 7; n < 10; n++) if (list[n] === "alone") denseAlone += 1;
+    if (shortNot >= 2) return "too-hard";
+    if (list[0] === "alone" && list[1] === "alone" && list[2] === "alone" && denseAlone >= 2) return "independent";
+    return "instructional";
+  }
+
+  function markLabel(m) {
+    return m === "alone" ? "Alone" : m === "help" ? "A little help" : "Not tonight";
+  }
+
+  function finish() {
+    band = decide(marks);
+    $("band-label").textContent = TONIGHT[band];
+    $("task").textContent = TASK[band];
+    $("over-echo").textContent = "";
+    document.querySelectorAll("#override button").forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+    });
+
+    if (path === "sample") {
+      var match = band === EXPECTED_TONIGHT;
+      $("accuracy").innerHTML = match
+        ? "Your marks <strong class=\"match\">match</strong> how this sample child was written: sit with them tonight."
+        : "Your marks <strong class=\"miss\">don’t match</strong> how this sample child was written (sit with them tonight). You can still choose below.";
+      var body = "";
+      for (var n = 0; n < ITEMS.length; n++) {
+        body += "<tr><td>" + ITEMS[n].text + "</td><td>" + markLabel(ITEMS[n].expect) + "</td><td>" + markLabel(marks[n]) + "</td></tr>";
+      }
+      $("acc-body").innerHTML = body;
+      $("match-block").className = "show";
+      $("own-note").className = "";
+      $("override-heading").textContent = "If you know the child";
+      $("override-hint").textContent = "You get the last word.";
+    } else {
+      $("match-block").className = "";
+      $("own-note").className = "note show";
+      $("override-heading").textContent = "Change tonight’s sentence";
+      $("override-hint").textContent = "Optional. That only changes the sentence I recommend from your marks.";
+    }
+    show("result");
+  }
+
+
+  function syncLineLabel() {
+    var a = $("line-audio");
+    var playing = a && !a.paused && a.currentTime > 0 && !a.ended;
+    $("play-line").textContent = playing ? "Pause" : "Play this line";
+  }
+  function loadLineAudio() {
+    var a = $("line-audio");
+    a.pause();
+    a.removeAttribute("src");
+    a.src = ITEMS[i].audio;
+    a.load();
+    $("play-line").textContent = "Play this line";
+  }
+  $("play-line").addEventListener("click", function () {
+    var a = $("line-audio");
+    if (!a.src || a.getAttribute("src") !== ITEMS[i].audio) loadLineAudio();
+    if (a.paused) a.play();
+    else a.pause();
+    syncLineLabel();
+  });
+  $("line-audio").addEventListener("play", syncLineLabel);
+  $("line-audio").addEventListener("pause", syncLineLabel);
+  $("line-audio").addEventListener("ended", function () {
+    $("play-line").textContent = "Play this line";
+  });
+
+  $("start-sample").addEventListener("click", function () { begin("sample"); });
+  $("start-own").addEventListener("click", function () { begin("own"); });
+
+  document.querySelectorAll("#step-items .choices button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      marks[i] = btn.getAttribute("data-mark");
+      var btns = document.querySelectorAll("#step-items .choices button");
+      for (var b = 0; b < btns.length; b++) btns[b].setAttribute("aria-pressed", btns[b] === btn ? "true" : "false");
+      setTimeout(function () {
+        i += 1;
+        if (i >= ITEMS.length) finish();
+        else renderItem();
+      }, 180);
+    });
+  });
+
+  document.querySelectorAll("#override button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var over = btn.getAttribute("data-over");
+      document.querySelectorAll("#override button").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      $("band-label").textContent = TONIGHT[over] + " That’s your call.";
+      $("task").textContent = TASK[over];
+      if (path === "sample") {
+        $("over-echo").textContent = "Tonight we use your call. I still show how the sample was written, so you can see the difference.";
+      } else {
+        $("over-echo").textContent = "Tonight we use your call. This is still from what you marked; I don’t know your child.";
+      }
+    });
+  });
+
+  $("again").addEventListener("click", function () {
+    marks = [];
+    i = 0;
+    path = "sample";
+    show("intro");
+  });
+})();
+</script>
+</body>
+</html>
